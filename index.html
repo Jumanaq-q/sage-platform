@@ -831,7 +831,7 @@ function panel(c){const l=latest('CASE',c.id),rec=REC[c.action];
  <form id="panelForm" data-item="${esc(c.id)}" novalidate><h3>Analyst decision</h3>${l?`<p class="muted" style="font-size:13px">Last: ${(ST[l.dec]||ST.NEW).l}${l.saved?'':' (draft)'}, ${esc(l.at)}</p>`:''}
  <div class="opts">${OPTS.CASE.map(o=>`<label class="opt"><input type="radio" name="pdec" value="${o[0]}" ${l&&l.dec===o[0]?'checked':''}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join('')}</div>
  <div id="pDiff"></div><div class="lbl"><label for="pWhy">Rationale</label></div><textarea id="pWhy" placeholder="Checks performed and reason"></textarea><div class="err" id="pErr" role="alert"></div>
- <button type="submit" class="btn primary wide">Save draft</button><p class="fine">Saved in this browser only.</p></form></aside>`}
+ <button type="submit" class="btn primary wide">Save draft</button><p class="fine">Saved as a draft in this browser only.</p></form></aside>`}
 document.addEventListener('change',e=>{if(e.target.name==='pdec')$('pDiff').innerHTML=differs(current,e.target.value)?'<div class="diff">This differs from the AI recommendation. Explain why in the rationale.</div>':''});
 document.addEventListener('submit',e=>{if(e.target.id!=='panelForm')return;e.preventDefault();
  const x=document.querySelector('input[name="pdec"]:checked');if(!x){$('pErr').textContent='Select a decision.';return}
@@ -1136,7 +1136,7 @@ function saveDecision(type,item,dec,why,err,box){
  if(dec!=='IN_REVIEW'&&why.length<10){err.textContent='A rationale of at least 10 characters is required for this decision.';box.focus();return false}
  const d=now();
  DRAFTS.push({id:'draft'+d.getTime(),type,item,dec,why,who:'this browser',at:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' · '+hm(d),saved:false});
- saveDrafts();closeM('decScrim');renderAll();if(page==='case')(curKind==='large'?renderLarge():renderCase());toast('Draft kept in this browser');return true;
+ saveDrafts();closeM('decScrim');renderAll();if(page==='case')(curKind==='large'?renderLarge():renderCase());toast('Draft saved in this browser');return true;
 }
 $('decForm').addEventListener('submit',e=>{
  e.preventDefault();if(!target)return;
