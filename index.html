@@ -556,7 +556,6 @@ h1,h2{color:var(--navy);text-wrap:balance}
   <div class="nav-label">Investigation</div>
   <button data-page="alerts"><svg class="i ico" viewBox="0 0 24 24"><path class="f" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path class="c" d="M12 8v4M12 16h.01"/></svg>Alerts<span class="count hot" id="nAlerts"></span></button>
   <button data-page="cases"><svg class="i ico" viewBox="0 0 24 24"><path class="f" d="M10.7 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H20a2 2 0 0 1 2 2v4.1"/><path class="c" d="m21 21-1.9-1.9"/><circle class="c" cx="17" cy="17" r="3"/></svg>Cases<span class="count" id="nCases"></span></button>
-  <button data-page="transfers"><svg class="i ico" viewBox="0 0 24 24"><path d="M8 3 4 7l4 4M4 7h16"/><path class="c" d="m16 21 4-4-4-4M20 17H4"/></svg>Transfers</button>
   <div class="nav-label">Audit and reporting</div>
   <button data-page="audit"><svg class="i ico" viewBox="0 0 24 24"><path class="f" d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/><path class="c" d="m9 14 2 2 4-4"/></svg>Audit log</button>
   <button data-page="reports"><svg class="i ico" viewBox="0 0 24 24"><path class="f" d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path class="c" d="M8 18v-1M12 18v-6M16 18v-3"/></svg>Reports</button>
@@ -569,12 +568,10 @@ h1,h2{color:var(--navy);text-wrap:balance}
   <div class="top-r">
    <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><input id="q" placeholder="Search by case, alert, party or reference" autocomplete="off"><span class="kbd">/</span></label>
    <span class="sync"><i></i><span id="syncT"></span></span>
-   <span class="synth" id="synth" title="All customers, transactions and profiles on this page are synthetic test data">Synthetic data</span>
-   <span class="env" id="env"></span>
   </div>
  </header>
 
- <nav class="mnav" id="mnav"><button data-page="home">Home</button><button data-page="dashboard">Dashboard</button><button data-page="alerts">Alerts</button><button data-page="cases">Cases</button><button data-page="transfers">Transfers</button><button data-page="audit">Audit log</button><button data-page="reports">Reports</button></nav>
+ <nav class="mnav" id="mnav"><button data-page="home">Home</button><button data-page="dashboard">Dashboard</button><button data-page="alerts">Alerts</button><button data-page="cases">Cases</button><button data-page="audit">Audit log</button><button data-page="reports">Reports</button></nav>
  <main class="content">
   <section class="page" id="page-home">
    <div class="ph"><div><h1>Home</h1></div><div class="actions"><button class="btn" data-go="cases">Open cases</button><button class="btn primary" data-go="alerts">Work alerts</button></div></div>
@@ -602,12 +599,6 @@ h1,h2{color:var(--navy);text-wrap:balance}
   </section>
 
   <section class="page" id="page-case"><div id="caseView"></div></section>
-
-  <section class="page" id="page-transfers">
-   <div class="ph"><div><h1>Transfers</h1><p>Every transfer received since the historical load, newest first.</p></div></div>
-   <div class="toolbar"><div class="seg" id="trSeg"></div></div>
-   <div class="table" id="trTable"></div>
-  </section>
 
   <section class="page" id="page-audit">
    <div class="ph"><div><h1>Audit log</h1><p>Every analyst decision, newest first.</p></div><div class="flt"><span>Show</span><div class="seg" id="auditSeg"></div></div></div>
@@ -732,7 +723,7 @@ const objIc=t=>/case/i.test(t)?icon('case'):icon('alert',1);
 const amtSort=(x,y)=>PRI[x.risk]-PRI[y.risk]||(y.amt||0)-(x.amt||0);  // 5. priority, then amount (largest first)
 
 /* ===================== Navigation ===================== */
-const TITLES={home:'Home',dashboard:'Dashboard',alerts:'Alerts',cases:'Cases',transfers:'Transfers',audit:'Audit log',reports:'Reports'};
+const TITLES={home:'Home',dashboard:'Dashboard',alerts:'Alerts',cases:'Cases',audit:'Audit log',reports:'Reports'};
 function go(p){
  page=p;if(p==='reports')renderReport();
  document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
@@ -842,21 +833,10 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='prioAll'){prioAll=!prioAll;renderDashboard()}
  const m=t.closest('[data-more]');if(m){const r=m.parentElement.querySelector(':scope>.rest'),o=r.hidden;r.hidden=!o;m.setAttribute('aria-expanded',o);m.textContent=o?'Show less':'Read more'}
  const d=t.closest('[data-dt]');if(d){dTab=d.dataset.dt;renderDashboard()}
- const f=t.closest('[data-tf]');if(f){tF=f.dataset.tf;renderTransfers();go('transfers')}
+
 });
 const caseFlow=c=>money(flowTx(c).map(t=>({tx:t[0],at:t[1],a:t[2],b:t[3],amt:t[4],al:t[5]})),subjectOf(c),story(c));
 const bigFlow=c=>{const T=bigTx(c),n={};T.forEach(t=>{n[t.a]=(n[t.a]||0)+1.01;n[t.b]=(n[t.b]||0)+1});return money(T,(Object.entries(n).sort((a,b)=>b[1]-a[1])[0]||[''])[0],bigStory(c))};
-
-/* ===================== Transfers page ===================== */
-let tF='all';
-const TF=[['all','All',()=>true],['ANALYST','Mandatory alert',i=>i.route==='ANALYST'],['CASE','In a case',i=>i.route==='CASE'],['NONE','No alert',i=>i.route==='NONE']];
-function renderTransfers(){
- const A=arrivedTx(),base=TF.find(x=>x[0]===tF),ex=base?null:tF==='MODEL'?['Model only',i=>i.ml&&!i.rules]:tF.startsWith('r:')?[RN[tF.slice(2)]||words(tF.slice(2)),i=>(i.rules||'').split(', ').includes(tF.slice(2))]:[tF.slice(2),i=>dayOf(i.when)===tF.slice(2)];
- seg($('trSeg'),[...TF.map(([k,l,t])=>[k,l,A.filter(t).length]),...(ex?[[tF,esc(ex[0]),A.filter(ex[1]).length+' ×']]:[])],tF,k=>{tF=k===tF&&ex?'all':k;renderTransfers()});
- const l=A.filter(ex?ex[1]:base[2]).slice().reverse();
- $('trTable').innerHTML=`<div class="tr th c-trx"><span>Time</span><span>Transfer</span><span>From → To</span><span class="right">Amount</span><span class="right">Model score</span><span>Rules matched</span><span>Result</span></div>`+(l.length?l.map(i=>{const k=i.route==='CASE'&&i.case?(CASES.some(c=>c.id===i.case)?'case':LARGE.some(c=>c.id===i.case)?'large':''):i.route==='ANALYST'?'alert':'';
-  return `<div class="tr td c-trx static"><span class="num">${esc(i.when)}</span><span class="mono" title="${esc(i.tx)}">${esc(nm(i.tx))}</span><span>${esc(i.from)}<span class="muted"> → </span>${i.to===i.from?'<span class="muted">own account</span>':esc(i.to)}</span><span class="right num">${sar(i.amt)}</span><span class="right num">${i.score==null?'—':Number(i.score).toFixed(3)}</span><span>${i.rules?esc(i.rules.split(', ').map((r,n)=>{const x=RN[r]||words(r);return n?x.charAt(0).toLowerCase()+x.slice(1):x}).join(', ')):'<span class="muted">None</span>'}</span><span>${k?`<button type="button" class="rm" data-${k}="${esc(k==='alert'?i.tx:i.case)}">${k==='alert'?'Mandatory alert':esc(nm(i.case))}</button>`:i.route==='CASE'?esc(nm(i.case||'')):'<span class="muted">No alert</span>'}</span></div>`}).join(''):'<div class="none">No transfers match this filter.</div>');
-}
 
 /* ===================== Dashboard: Overview, Detection, Customers ===================== */
 let dTab='overview',prioAll=false;
@@ -876,16 +856,16 @@ function detection(){const A=arrivedTx();if(!IT.length)return '<div class="card 
  const cust=alertGroups(ALERTS).length,cN=CASES.length+LARGE.length+WAIT.length;
  const part=(v,c,dark)=>v?`<i style="flex:${v};background:${c};color:${dark?'#22304a':'#fff'}">${v}</i>`:'';
  return `<div class="card section"><div class="card-h"><h2><span class="ic "><svg class="i" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="m8.3 7.2 7.4 3.7M8.3 16.8l7.4-3.7"/></svg></span>From transfer to review</h2><small>${many(A.length,'transfer')} so far</small></div><div class="card-b">${sankey(A.length,n('ANALYST'),n('CASE'),n('NONE'),cust,cN)}</div></div>
- <div class="card section"><div class="card-h"><h2><span class="ic "><svg class="i" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg></span>Transfers by day</h2><small>Select a day to see its transfers</small></div><div class="card-b">${stack(days.map(d=>cnt(A,i=>dayOf(i.when)===d)),days.map(d=>days.length>12?d.split(' ')[0]:d),{max:dmax,label:'Transfers by day',attr:i=>`class="dy" data-tf="d:${days[i]}"`})}</div></div>
+ <div class="card section"><div class="card-h"><h2><span class="ic "><svg class="i" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/></svg></span>Transfers by day</h2><small>Number of transfers</small></div><div class="card-b">${stack(days.map(d=>cnt(A,i=>dayOf(i.when)===d)),days.map(d=>days.length>12?d.split(' ')[0]:d),{max:dmax,label:'Transfers by day'})}</div></div>
  <div class="card section"><div class="card-h"><h2><span class="ic "><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span>Model scores</h2><small>Number of transfers per score</small></div><div class="card-b">${stack([...Array(10)].map((_,b)=>cnt(A,i=>i.score!=null&&bin(i)===b)),[...Array(10)].map((_,b)=>`${(b/10).toFixed(1)}–${((b+1)/10).toFixed(1)}`),{max:smax,label:'Transfers by model score'})}</div></div>
  <div class="card section"><div class="card-h"><h2><span class="ic o"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>Who found the cases</h2></div><div class="card-b"><div class="split">${part(ro,'#3d5a8a')}${part(bo,'#d9b48f',1)}${part(mo,'#a9561f')}</div>${keyOf([['AML rules only','#3d5a8a'],['Rules and model','#d9b48f'],['Model only','#a9561f']])}<p class="muted" style="margin-top:14px;font-size:13px">Of ${many(cs.length,'transfer')} in cases, the model flagged ${bo+mo} and the rules matched ${ro+bo}.${ml.length?` The lowest score the model flagged is ${(Math.floor(Math.min(...ml.map(i=>i.score))*100)/100).toFixed(2)}.`:''}</p></div></div>`}
 function sankey(all,an,cs,no,cust,cN){if(!all)return '<div class="none">Waiting for the first transfers.</div>';
  const H=190,k=H/all,ha=an*k,hc=cs*k,hn=no*k,ya=16,yc=ya+Math.max(ha,34)+22,yn=yc+Math.max(hc,64)+22,VH=yn+Math.max(hn,50)+14,y0=Math.max(16,(VH-H)/2);
- const b=(x1,a,x2,c,h,f,o)=>h?`<path d="M${x1} ${a}C${(x1+x2)/2} ${a} ${(x1+x2)/2} ${c} ${x2} ${c}V${c+h}C${(x1+x2)/2} ${c+h} ${(x1+x2)/2} ${a+h} ${x1} ${a+h}Z" fill="${f}" opacity="${o}"/>`:'',nd=(x,y,h,f)=>`<rect x="${x}" y="${y}" width="7" height="${Math.max(2,h)}" fill="${f}"/>`,tx=(x,y,n,l)=>`<text x="${x}" y="${y}"><tspan class="n">${n}</tspan><tspan class="l" dx="8">${l}</tspan></text>`,lk=(at,s)=>`<g class="lk" ${at}>${s}</g>`;
+ const b=(x1,a,x2,c,h,f,o)=>h?`<path d="M${x1} ${a}C${(x1+x2)/2} ${a} ${(x1+x2)/2} ${c} ${x2} ${c}V${c+h}C${(x1+x2)/2} ${c+h} ${(x1+x2)/2} ${a+h} ${x1} ${a+h}Z" fill="${f}" opacity="${o}"/>`:'',nd=(x,y,h,f)=>`<rect x="${x}" y="${y}" width="7" height="${Math.max(2,h)}" fill="${f}"/>`,tx=(x,y,n,l)=>`<text x="${x}" y="${y}"><tspan class="n">${n}</tspan><tspan class="l" dx="8">${l}</tspan></text>`,lk=(at,s)=>`<g ${at.startsWith('class')?at:'class="lk" '+at}>${s}</g>`;
  return `<div class="scroll"><svg class="flowsvg" viewBox="0 0 1160 ${VH}" role="img" aria-label="${all} transfers: ${an} mandatory alerts, ${cs} in cases, ${no} with no alert">
  ${b(157,y0,500,ya,ha,'#a9561f',.55)}${b(157,y0+ha,500,yc,hc,'#3d5a8a',.3)}${b(157,y0+ha+hc,500,yn,hn,'#a9b4c6',.4)}${b(740,ya,950,ya,ha,'#a9561f',.55)}${b(740,yc,950,yc,hc,'#3d5a8a',.3)}
  ${nd(150,y0,H,'#3d5a8a')}${nd(500,ya,ha,'#a9561f')}${nd(500,yc,hc,'#3d5a8a')}${nd(500,yn,hn,'#8794ab')}${nd(950,ya,ha,'#a9561f')}${nd(950,yc,hc,'#3d5a8a')}
- ${lk('data-tf="all"',`<text x="0" y="${y0+H/2}" class="n">${all}</text><text x="0" y="${y0+H/2+21}" class="l">transfers screened</text>`)}${lk('data-tf="ANALYST"',tx(520,ya+Math.max(ha,20)/2+9,an,'mandatory alerts'))}${lk('data-tf="CASE"',tx(520,yc+Math.max(hc,20)/2+9,cs,'suspicious'))}${lk('data-tf="NONE"',tx(520,yn+Math.max(hn,20)/2+9,no,'no alert'))}
+ ${lk('class="lk0"',`<text x="0" y="${y0+H/2}" class="n">${all}</text><text x="0" y="${y0+H/2+21}" class="l">transfers screened</text>`)}${lk('data-go="alerts"',tx(520,ya+Math.max(ha,20)/2+9,an,'mandatory alerts'))}${lk('data-go="cases"',tx(520,yc+Math.max(hc,20)/2+9,cs,'suspicious'))}${lk('class="lk0"',tx(520,yn+Math.max(hn,20)/2+9,no,'no alert'))}
  ${lk('data-go="alerts"',tx(972,ya+Math.max(ha,20)/2+9,cust,cust===1?'party to verify':'parties to verify'))}${lk('data-go="cases"',tx(972,yc+Math.max(hc,20)/2+9,cN,cN===1?'case':'cases'))}</svg></div>`}
 function customers(){const P={};CASES.forEach(c=>c.parties.forEach(p=>{if(!p.gr)return;const o=P[p.id]=P[p.id]||{p,x:-1,cs:[],f:new Set()},x=(p.act||{}).total_vs_one_month_expected??0;if(x>o.x){o.x=x;o.p=p}o.cs.push(c);(c.factors||[]).filter(f=>f[0]===p.id).forEach(f=>o.f.add(f[1]))}));
  const L=Object.values(P).sort((a,b)=>b.x-a.x),kyc=p=>p.kyc&&p.kyc!=='VALID'||p.kyc_expired===true,st=(n,l)=>`<div><b class="num">${n}</b>${l}</div>`;if(!L.length)return '<div class="card section"><div class="none">No customers in cases.</div></div>';
@@ -902,7 +882,7 @@ function overview(){
  return `<div class="dgrid section"><div class="card"><div class="card-h"><h2><span class="ic "><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>Flagged value by case</h2><small>Alert transfers only</small></div><div class="card-b">${top.map(x=>barRow(`data-${x.k}="${esc(x.id)}"`,esc(x.n),esc(nm(x.id)),Math.max(1.5,100*x.v/mx),PC[x.r],sarC(x.v),`<b>${esc(x.t)}</b><br>SAR ${fmt(x.v)}`)).join('')||'<div class="none">No cases yet.</div>'}${keyOf([['High priority',PC.HIGH],['Medium',PC.MEDIUM],['Low',PC.LOW]])}</div></div>
  <div class="col"><div class="card"><div class="card-h"><h2><span class="ic o"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15.5 3.5a7 7 0 0 1 5 5h-5z"/></svg></span>Case recommendations</h2><small>By the AI agents</small></div><div class="card-b">${CASES.length?`<div class="donut"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${R.map(r=>r[0]+' '+r[2]).join(', ')}">${arcs}<text x="70" y="70" text-anchor="middle" class="dn-v">${CASES.length}</text><text x="70" y="88" text-anchor="middle" class="dn-l">cases</text></svg><div class="lgd col1">${R.map(r=>`<div><i style="background:${r[1]}"></i><span>${r[0]}</span><b class="num">${r[2]}</b></div>`).join('')}<div><i style="border:1.5px solid #8794ab"></i><span>Agents disagree</span><b class="num">${CASES.filter(c=>!c.agree).length}</b></div></div></div>`:'<div class="none">No cases yet.</div>'}</div></div>
  <div class="card"><div class="card-h"><h2><span class="ic "><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span>Review status</h2></div><div class="card-b">${prog('Alerts',ALERTS,a=>status('ALERT',a.tx))}${prog('Cases',[...CASES,...LARGE],c=>status('CASE',c.id))}${keyOf([['New','#3d5a8a'],['In review','#d9b48f'],['Closed','#a9b4c6']])}</div></div></div></div>
- <div class="dgrid section"><div class="card"><div class="card-h"><h2><span class="ic o"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 10v3.5M12 16.5h.01"/></svg></span>Alerts by rule</h2><small>A transfer can match more than one</small></div><div class="card-b">${RL.map(r=>barRow(`data-tf="${esc(r[2])}"`,esc(r[0]),'',100*r[1]/rm,r[3],r[1])).join('')||'<div class="none">No alerts yet.</div>'}</div></div>
+ <div class="dgrid section"><div class="card"><div class="card-h"><h2><span class="ic o"><svg class="i" viewBox="0 0 24 24"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 10v3.5M12 16.5h.01"/></svg></span>Alerts by rule</h2><small>A transfer can match more than one</small></div><div class="card-b">${RL.map(r=>barRow(`data-go="${r[2]==='ANALYST'?'alerts':'cases'}"`,esc(r[0]),'',100*r[1]/rm,r[3],r[1])).join('')||'<div class="none">No alerts yet.</div>'}</div></div>
  <div class="card"><div class="card-h"><h2><span class="ic "><svg class="i" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5M12.5 17H19"/></svg></span>AI agent results</h2></div><div class="card-b">${[['Alerts assessed',AA.length],['Pattern confirmed',both('CONFIRMED')],['Unclear, more information needed',both('UNCLEAR')],['Both agents give the same answer',`${same} of ${AA.length}`],['Checks performed',total(CASES,c=>c.checked.length)]].map(r=>`<div class="kv-row"><span>${r[0]}</span><strong class="num">${r[1]}</strong></div>`).join('')}</div></div></div>`}
 function renderDashboard(){
  const oa=ALERTS.filter(alertOpen),oc=CASES.filter(caseOpen),ol=LARGE.filter(caseOpenL),val=total(oc,flagged),esN=oc.filter(c=>c.action==='ESCALATE').length;
@@ -1209,9 +1189,7 @@ function renderReport(){
   ${LARGE.map(c=>`<tr><td class="mono">${esc(nm(c.id))}</td><td class="r num">${c.alerts}</td><td>${esc(c.last)}</td><td>${stCell('CASE',c.id)}</td><td class="r num">${c.max_score!==null?c.max_score.toFixed(2):'—'}</td></tr>`).join('')}</tbody></table>`:'<p>None.</p>'}</section>
 
  <section class="doc-sec"><h2><span class="ic "><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg></span>Waiting cases</h2>
-  <p>${WAIT.filter(w=>w.state==='collecting').length} case(s) still collecting alerts and ${WAIT.filter(w=>w.state==='ready').length} ready for the next agent run. A case waits ${D.review_delay_h||24} hours after its last alert.</p></section>
- <div class="sign"><div>Prepared by</div><div>Reviewed by</div></div>
- <div class="doc-foot"><span>${id} · generated ${esc(D.generated_at)}</span><span>Internal · Restricted</span></div>`;
+  <table class="doc-table"><thead><tr><th>State</th><th class="r">Cases</th></tr></thead><tbody><tr><td>Collecting alerts</td><td class="r num">${WAIT.filter(w=>w.state==='collecting').length}</td></tr><tr><td>Ready for the agents</td><td class="r num">${WAIT.filter(w=>w.state==='ready').length}</td></tr></tbody></table></section>`;
 }
 
 /* ===================== Search & misc ===================== */
@@ -1227,11 +1205,8 @@ function renderChrome(){
  $('nAlerts').textContent=oa;$('nAlerts').style.display=oa?'':'none';
  $('nCases').textContent=CASES.filter(caseOpen).length;
  $('syncT').textContent='Data as of '+(D.generated_at||'—');
- $('synth').style.display=SYNTHETIC?'':'none';
- $('env').textContent=!DATA||!(ALERTS.length+CASES.length+D.decisions.length)?'No data yet':D.test_run?'Test run':'Saved data';
- $('env').title=Object.entries(D.sources||{}).map(([k,v])=>`${k}: ${v}`).join(' · ');
 }
-function renderAll(){renderChrome();renderDashboard();renderAlerts();renderCases();renderTransfers();renderAudit();renderReport()}
+function renderAll(){renderChrome();renderDashboard();renderAlerts();renderCases();renderAudit();renderReport()}
 renderAll();go('home');
 // Live intake: the transfers that arrived after the historical load, replayed in arrival order.
 // The whole site follows the replay: alerts, cases and counters appear only when their transfers have arrived.
